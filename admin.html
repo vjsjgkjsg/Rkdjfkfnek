@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Администратор · Педагогический портал</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1923;--bg2:#162030;--bg3:#1c2a3a;--border:#243447;
+  --blue:#1976D2;--gold:#e6a817;--green:#22c55e;--red:#ef4444;
+  --text:#e8f0f8;--text2:#8fa8c0;--text3:#4a6a85;
+  --r:12px;--shadow:0 4px 24px rgba(0,0,0,.35);
+}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Gate ── */
+#gate{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.gate-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;text-align:center;box-shadow:var(--shadow)}
+.gate-icon{font-size:3rem;margin-bottom:12px}
+.gate-box h1{font-size:1.25rem;font-weight:800;margin-bottom:6px}
+.gate-box p{font-size:13px;color:var(--text2);margin-bottom:22px}
+.gate-err{color:var(--red);font-size:12px;margin-top:8px;min-height:18px}
+
+/* ── Topbar ── */
+#app{display:none;min-height:100vh;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:200}
+.tb-logo{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:8px}
+.tb-logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1976D2,#42a5f5);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tb-badge{background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.4);color:#fca5a5;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;letter-spacing:.5px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2)}
+.tb-user{display:flex;align-items:center;gap:7px}
+.tb-av{width:28px;height:28px;background:linear-gradient(135deg,#1976D2,#42a5f5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+.btn-out{background:none;border:1px solid var(--border);color:var(--text2);padding:4px 11px;border-radius:7px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-out:hover{border-color:var(--red);color:#fca5a5}
+
+/* ── Layout ── */
+.layout{display:flex;flex:1;min-height:calc(100vh - 56px)}
+.sidebar{width:210px;background:var(--bg2);border-right:1px solid var(--border);padding:14px 10px;flex-shrink:0;display:flex;flex-direction:column;gap:3px}
+.nb{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:9px;border:none;background:none;color:var(--text2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;width:100%;text-align:left;transition:all .15s}
+.nb:hover{background:var(--bg3);color:var(--text)}
+.nb.on{background:rgba(25,118,210,.2);color:#64b5f6;border:1px solid rgba(25,118,210,.25)}
+.nb-ic{font-size:15px;flex-shrink:0}
+.nb-sep{height:1px;background:var(--border);margin:6px 2px}
+
+/* ── Main ── */
+.main{flex:1;padding:22px;overflow-x:hidden;max-width:100%}
+.pg{display:none}.pg.on{display:block}
+.pg-title{font-size:1.2rem;font-weight:800;margin-bottom:4px}
+.pg-sub{font-size:12px;color:var(--text2);margin-bottom:22px}
+
+/* ── Stat cards ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 12px;text-align:center}
+.sc-n{font-size:1.9rem;font-weight:800;color:#64b5f6;line-height:1}
+.sc-l{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* ── Card ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.ch{font-size:12.5px;font-weight:700;color:#64b5f6;margin-bottom:13px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+
+/* ── Form ── */
+.fl{display:flex;flex-direction:column;gap:3px;margin-bottom:11px}
+.fl label{font-size:11px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.fi{width:100%;padding:9px 13px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;outline:none;transition:border .18s}
+.fi:focus{border-color:var(--blue)}
+textarea.fi{resize:vertical;min-height:72px}
+select.fi option{background:var(--bg2)}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+/* ── Buttons ── */
+.btn{padding:9px 16px;border:none;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:5px}
+.bp{background:var(--blue);color:#fff}.bp:hover{background:#1565c0}
+.bs{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.3)}.bs:hover{background:rgba(34,197,94,.28)}
+.bd{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.25)}.bd:hover{background:rgba(239,68,68,.25)}
+.bg{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}.bg:hover{background:var(--border)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── Upload zone ── */
+.uzone{border:2px dashed var(--border);border-radius:var(--r);padding:28px 20px;text-align:center;cursor:pointer;transition:all .22s;background:var(--bg)}
+.uzone:hover,.uzone.drag{border-color:var(--blue);background:rgba(25,118,210,.06)}
+.uzone input{display:none}
+.uz-ic{font-size:2.4rem;margin-bottom:8px}
+.uzone h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.uzone p{font-size:11.5px;color:var(--text2)}
+.uprog{margin-top:14px;display:none}
+.uprog-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.uprog-fill{height:100%;background:linear-gradient(90deg,var(--blue),#42a5f5);border-radius:3px;width:0;transition:width .3s}
+.uprog-txt{font-size:12px;color:var(--text2);text-align:center}
+
+/* ── Materials list ── */
+.mat-list{display:flex;flex-direction:column;gap:9px;max-height:420px;overflow-y:auto}
+.mat-row{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--bg);border:1px solid var(--border);border-radius:9px;transition:border .18s}
+.mat-row:hover{border-color:var(--text3)}
+.mat-ic{font-size:1.6rem;flex-shrink:0}
+.mat-info{flex:1;min-width:0}
+.mat-title{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.mat-tag{display:inline-block;background:rgba(25,118,210,.18);color:#90caf9;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-right:4px}
+.mat-actions{display:flex;gap:6px;flex-shrink:0}
+.empty-state{text-align:center;padding:32px;color:var(--text3);font-size:13px}
+
+/* ── Users list ── */
+.usr-list{display:flex;flex-direction:column;gap:8px;max-height:450px;overflow-y:auto}
+.usr-row{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--bg);border:1px solid var(--border);border-radius:9px}
+.usr-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#003366,#1976D2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0}
+.usr-info{flex:1;min-width:0}
+.usr-name{font-weight:700;font-size:13px}
+.usr-meta{font-size:11px;color:var(--text2);margin-top:1px}
+.role-badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px}
+.rb-admin{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.rb-teacher{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.25)}
+.usr-date{font-size:11px;color:var(--text3);white-space:nowrap}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:12px 18px;font-size:13px;font-weight:600;box-shadow:var(--shadow);z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(34,197,94,.4);color:#86efac}
+.toast.err{border-color:rgba(239,68,68,.4);color:#fca5a5}
+
+/* ── Bot log ── */
+.logbox{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.75;max-height:220px;overflow-y:auto}
+.lr{border-bottom:1px solid rgba(36,52,71,.6);padding:1px 0}.lr:last-child{border:none}
+.lt{color:#3fb950}.lc{color:#64b5f6}.le{color:#f85149}.li{color:#f0883e}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .fr2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ GATE ═══════════════ -->
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-icon">🛡</div>
+    <h1>Панель администратора</h1>
+    <p>Только для авторизованных администраторов портала</p>
+    <div class="fl"><label>Логин</label><input class="fi" id="g-login" placeholder="admin" autocomplete="username"/></div>
+    <div class="fl"><label>Пароль</label><input class="fi" type="password" id="g-pwd" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')gateLogin()"/></div>
+    <button class="btn bp" style="width:100%;justify-content:center;margin-top:4px" onclick="gateLogin()">Войти →</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app" style="display:none;flex-direction:column">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="tb-logo">
+      <div class="tb-logo-icon">⚙️</div>
+      <span>Педагогический портал</span>
+    </div>
+    <span class="tb-badge">ADMIN</span>
+    <div class="tb-right">
+      <div class="tb-user">
+        <div class="tb-av" id="tb-av">А</div>
+        <span id="tb-name">Администратор</span>
+      </div>
+      <a href="index.html" style="font-size:12px;color:var(--text2);text-decoration:none">🌐 На сайт</a>
+      <button class="btn-out" onclick="doLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <button class="nb on" data-pg="dashboard" onclick="showPg(this)"><span class="nb-ic">📊</span> Дашборд</button>
+      <button class="nb" data-pg="upload" onclick="showPg(this)"><span class="nb-ic">📤</span> Загрузить файл</button>
+      <button class="nb" data-pg="materials" onclick="showPg(this)"><span class="nb-ic">📚</span> Материалы</button>
+      <div class="nb-sep"></div>
+      <button class="nb" data-pg="users" onclick="showPg(this)"><span class="nb-ic">👥</span> Педагоги</button>
+      <button class="nb" data-pg="chat" onclick="showPg(this)"><span class="nb-ic">💬</span> Чат</button>
+      <div class="nb-sep"></div>
+      <button class="nb" data-pg="bot" onclick="showPg(this)"><span class="nb-ic">🤖</span> Telegram бот</button>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="pg on" id="pg-dashboard">
+        <div class="pg-title">📊 Дашборд</div>
+        <div class="pg-sub">Общая статистика портала в реальном времени</div>
+        <div class="stats">
+          <div class="sc"><div class="sc-n" id="d-users">—</div><div class="sc-l">Педагогов</div></div>
+          <div class="sc"><div class="sc-n" id="d-today">—</div><div class="sc-l">Сегодня вошли</div></div>
+          <div class="sc"><div class="sc-n" id="d-mats">—</div><div class="sc-l">Материалов</div></div>
+          <div class="sc"><div class="sc-n" id="d-msgs">—</div><div class="sc-l">Сообщений</div></div>
+        </div>
+        <div class="card">
+          <div class="ch">📅 Последние регистрации</div>
+          <div id="d-recent" class="usr-list"><div class="empty-state">Загрузка...</div></div>
+        </div>
+        <div class="card">
+          <div class="ch">📁 Последние загруженные материалы</div>
+          <div id="d-recent-mats" class="mat-list"><div class="empty-state">Загрузка...</div></div>
+        </div>
+      </div>
+
+      <!-- ── UPLOAD ── -->
+      <div class="pg" id="pg-upload">
+        <div class="pg-title">📤 Загрузить материал</div>
+        <div class="pg-sub">Загрузите PDF, PPTX или DOCX — файл сразу появится на сайте</div>
+
+        <div class="card">
+          <div class="ch">📎 Выберите файл</div>
+          <div class="uzone" id="uzone" onclick="document.getElementById('ufile').click()"
+               ondragover="ev.preventDefault();this.classList.add('drag')"
+               ondragleave="this.classList.remove('drag')"
+               ondrop="dropFile(event)">
+            <input type="file" id="ufile" accept=".pdf,.pptx,.ppt,.docx,.doc" onchange="fileSelected(this.files[0])"/>
+            <div class="uz-ic" id="uz-ic">📂</div>
+            <h3 id="uz-title">Перетащите файл или нажмите для выбора</h3>
+            <p id="uz-sub">PDF, PPTX, DOCX · Максимум 50 МБ</p>
+          </div>
+          <div class="uprog" id="uprog">
+            <div class="uprog-bar"><div class="uprog-fill" id="uprog-fill"></div></div>
+            <div class="uprog-txt" id="uprog-txt">Загрузка...</div>
+          </div>
+        </div>
+
+        <div class="card" id="uform-card" style="display:none">
+          <div class="ch">📝 Информация о материале</div>
+          <div class="fr2">
+            <div class="fl"><label>Название *</label><input class="fi" id="u-title" placeholder="Напр.: Занятие «Мой город»"/></div>
+            <div class="fl"><label>Раздел *</label>
+              <select class="fi" id="u-section">
+                <option value="metodichka">📚 Методическая копилка</option>
+                <option value="presentations">📊 Презентации</option>
+                <option value="talks">💬 Полезные беседы</option>
+              </select>
+            </div>
+          </div>
+          <div class="fl"><label>Описание</label><textarea class="fi" id="u-desc" placeholder="Краткое описание содержания..."></textarea></div>
+          <div class="brow">
+            <button class="btn bp" id="u-submit" onclick="uploadMaterial()">📤 Загрузить на сайт</button>
+            <button class="btn bg" onclick="resetUpload()">✕ Отмена</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MATERIALS ── -->
+      <div class="pg" id="pg-materials">
+        <div class="pg-title">📚 Материалы</div>
+        <div class="pg-sub">Все загруженные файлы · нажмите корзину для удаления</div>
+        <div class="card">
+          <div class="ch">
+            Фильтр по разделу
+            <div class="brow">
+              <button class="btn bg" style="font-size:11px;padding:5px 11px" onclick="loadMaterials('all')">Все</button>
+              <button class="btn bg" style="font-size:11px;padding:5px 11px" onclick="loadMaterials('metodichka')">Методичка</button>
+              <button class="btn bg" style="font-size:11px;padding:5px 11px" onclick="loadMaterials('presentations')">Презентации</button>
+              <button class="btn bg" style="font-size:11px;padding:5px 11px" onclick="loadMaterials('talks')">Беседы</button>
+            </div>
+          </div>
+          <div id="mat-list" class="mat-list"><div class="empty-state">Загрузка...</div></div>
+        </div>
+      </div>
+
+      <!-- ── USERS ── -->
+      <div class="pg" id="pg-users">
+        <div class="pg-title">👥 Педагоги</div>
+        <div class="pg-sub">Список всех зарегистрированных пользователей</div>
+        <div class="card">
+          <div class="ch">
+            <span id="users-count">Загрузка...</span>
+            <button class="btn bg" style="font-size:11px;padding:5px 11px" onclick="loadUsers()">🔄 Обновить</button>
+          </div>
+          <div id="users-list" class="usr-list"><div class="empty-state">Загрузка...</div></div>
+        </div>
+      </div>
+
+      <!-- ── CHAT ── -->
+      <div class="pg" id="pg-chat">
+        <div class="pg-title">💬 Чат педагогов</div>
+        <div class="pg-sub">Модерация сообщений — можно удалять неуместные</div>
+        <div class="card">
+          <div class="ch">
+            <span id="chat-count">Сообщений: —</span>
+            <button class="btn bd" style="font-size:11px;padding:5px 11px" onclick="if(confirm('Удалить ВСЕ сообщения?'))clearChat()">🗑 Очистить чат</button>
+          </div>
+          <div id="chat-list" class="mat-list"><div class="empty-state">Загрузка...</div></div>
+        </div>
+      </div>
+
+      <!-- ── BOT ── -->
+      <div class="pg" id="pg-bot">
+        <div class="pg-title">🤖 Telegram бот</div>
+        <div class="pg-sub">Управление ботом — держите страницу открытой пока бот активен</div>
+        <div class="card">
+          <div class="ch">Статус бота</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px">
+            <div id="bot-dot" style="width:10px;height:10px;border-radius:50%;background:var(--red);transition:background .3s;flex-shrink:0"></div>
+            <span id="bot-status">Не запущен</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--text2)" id="bot-upd"></span>
+          </div>
+          <div class="brow">
+            <button class="btn bp" id="bot-start-btn" onclick="startBot()">▶ Запустить бот</button>
+            <button class="btn bd" id="bot-stop-btn" onclick="stopBot()" disabled>⏹ Остановить</button>
+            <button class="btn bg" onclick="sendTestTg()">📨 Тест</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">📋 Команды в Telegram</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px">
+            <div style="display:flex;gap:10px;padding:8px 10px;background:var(--bg);border-radius:7px"><code style="color:#64b5f6;min-width:70px">/start</code><span style="color:var(--text2)">Приветствие и список команд</span></div>
+            <div style="display:flex;gap:10px;padding:8px 10px;background:var(--bg);border-radius:7px"><code style="color:#64b5f6;min-width:70px">/users</code><span style="color:var(--text2)">Список всех педагогов</span></div>
+            <div style="display:flex;gap:10px;padding:8px 10px;background:var(--bg);border-radius:7px"><code style="color:#64b5f6;min-width:70px">/stats</code><span style="color:var(--text2)">Статистика портала</span></div>
+            <div style="display:flex;gap:10px;padding:8px 10px;background:var(--bg);border-radius:7px"><code style="color:#64b5f6;min-width:70px">/last5</code><span style="color:var(--text2)">Последние 5 регистраций</span></div>
+            <div style="display:flex;gap:10px;padding:8px 10px;background:var(--bg);border-radius:7px"><code style="color:#64b5f6;min-width:70px">/files</code><span style="color:var(--text2)">Список всех материалов на сайте</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">📟 Лог</div>
+          <div class="logbox" id="bot-log"><div class="lr li">Ожидание запуска...</div></div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL  = 'https://ljtogliylpubvkckpwyv.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxqdG9nbGl5bHB1YnZrY2twd3l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxNzEzODQsImV4cCI6MjA4ODc0NzM4NH0.91EQ_EEfi8X09Vm0jmH12_35R6tf0BwtTGoX3K5lgfc';
+const TG_TOKEN = '8222635506:AAGalT-Y-31jQ6VWKZHBcqqmeGc27M_c1Lk';
+const TG_ADMIN = '8129422076';
+const SESSION_KEY = 'pedagog_current_user';
+
+let adminUser = null;
+let selectedFile = null;
+let polling = false, pollTimer = null, lastTgId = 0;
+
+/* ══ SHA-256 ══ */
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sko_pedagog_2025_' + str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ══ GATE LOGIN ══ */
+async function gateLogin() {
+  const login = document.getElementById('g-login').value.trim().toLowerCase();
+  const pwd   = document.getElementById('g-pwd').value;
+  const errEl = document.getElementById('gate-err');
+  if (!login || !pwd) { errEl.textContent = '⚠ Введите логин и пароль'; return; }
+
+  // Check session first
+  const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  if (sess?.role === 'admin') { adminUser = sess; initApp(); return; }
+
+  // Query Supabase
+  try {
+    const rows = await sb(`pedagog_users?login=eq.${encodeURIComponent(login)}&limit=1&select=id,login,name,password_hash,pin_hash,role`);
+    if (!rows?.length) { errEl.textContent = '⚠ Пользователь не найден'; return; }
+    const u = rows[0];
+    if (u.role !== 'admin') { errEl.textContent = '⛔ Нет прав администратора'; return; }
+    const pwHash = await sha256(pwd);
+    if (u.password_hash !== pwHash) { errEl.textContent = '⚠ Неверный пароль'; return; }
+    adminUser = { id: u.id, login: u.login, name: u.name, role: 'admin' };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(adminUser));
+    initApp();
+  } catch(e) { errEl.textContent = '⚠ Ошибка: ' + e.message; }
+}
+
+function initApp() {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('tb-name').textContent = adminUser.name;
+  document.getElementById('tb-av').textContent = adminUser.name.charAt(0).toUpperCase();
+  loadDashboard();
+}
+
+function doLogout() {
+  localStorage.removeItem(SESSION_KEY);
+  window.location.href = 'auth.html';
+}
+
+/* ══ AUTO-LOGIN IF SESSION ══ */
+window.addEventListener('DOMContentLoaded', () => {
+  const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  if (sess?.role === 'admin') { adminUser = sess; initApp(); }
+});
+
+/* ══ SUPABASE ══ */
+async function sb(path, opts = {}) {
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+    headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON,
+               'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) },
+    ...opts
+  });
+  if (!r.ok) { const e = await r.json().catch(()=>{}); throw new Error(e?.message || r.statusText); }
+  return r.json().catch(() => null);
+}
+async function sbCount(table) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?select=id`, {
+    headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON, 'Prefer': 'count=exact', 'Range': '0-0' }
+  });
+  return parseInt(r.headers.get('Content-Range')?.split('/')?.[1] || '0');
+}
+
+/* ══ NAV ══ */
+function showPg(btn) {
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('pg-' + btn.dataset.pg).classList.add('on');
+  // Lazy load
+  const pg = btn.dataset.pg;
+  if (pg === 'materials') loadMaterials('all');
+  if (pg === 'users') loadUsers();
+  if (pg === 'chat') loadChat();
+}
+
+/* ══ DASHBOARD ══ */
+async function loadDashboard() {
+  try {
+    const [users, mats, msgs] = await Promise.all([
+      sbCount('pedagog_users'),
+      sbCount('pedagog_materials'),
+      sbCount('chat_messages')
+    ]);
+    document.getElementById('d-users').textContent = users;
+    document.getElementById('d-mats').textContent  = mats;
+    document.getElementById('d-msgs').textContent  = msgs;
+
+    // Today's logins — approximate by recent users created today
+    const today = new Date(); today.setHours(0,0,0,0);
+    const todayUsers = await sb(`pedagog_users?created_at=gte.${today.toISOString()}&select=id`);
+    document.getElementById('d-today').textContent = todayUsers?.length ?? 0;
+
+    // Recent users
+    const recent = await sb('pedagog_users?select=id,login,name,role,created_at&order=created_at.desc&limit=5');
+    document.getElementById('d-recent').innerHTML = recent?.length
+      ? recent.map(u => userRow(u)).join('') : '<div class="empty-state">Нет данных</div>';
+
+    // Recent materials
+    const recentMats = await sb('pedagog_materials?select=*&order=created_at.desc&limit=5');
+    document.getElementById('d-recent-mats').innerHTML = recentMats?.length
+      ? recentMats.map(m => matRow(m, false)).join('') : '<div class="empty-state">Материалов ещё нет</div>';
+  } catch(e) { toast('Ошибка загрузки дашборда: ' + e.message, 'err'); }
+}
+
+/* ══ UPLOAD ══ */
+function dropFile(e) {
+  e.preventDefault();
+  document.getElementById('uzone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) fileSelected(file);
+}
+
+function fileSelected(file) {
+  if (!file) return;
+  const allowed = ['application/pdf','application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  if (!allowed.includes(file.type) && !file.name.match(/\.(pdf|pptx?|docx?)$/i)) {
+    toast('⚠ Только PDF, PPTX или DOCX', 'err'); return;
+  }
+  if (file.size > 50 * 1024 * 1024) { toast('⚠ Файл больше 50 МБ', 'err'); return; }
+
+  selectedFile = file;
+  const icons = { pdf:'📄', ppt:'📊', pptx:'📊', doc:'📝', docx:'📝' };
+  const ext = file.name.split('.').pop().toLowerCase();
+  document.getElementById('uz-ic').textContent = icons[ext] || '📎';
+  document.getElementById('uz-title').textContent = file.name;
+  document.getElementById('uz-sub').textContent = (file.size / 1024 / 1024).toFixed(2) + ' МБ';
+  document.getElementById('uform-card').style.display = 'block';
+  // Pre-fill title from filename
+  const nameWithout = file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
+  document.getElementById('u-title').value = nameWithout;
+}
+
+function resetUpload() {
+  selectedFile = null;
+  document.getElementById('ufile').value = '';
+  document.getElementById('uz-ic').textContent = '📂';
+  document.getElementById('uz-title').textContent = 'Перетащите файл или нажмите для выбора';
+  document.getElementById('uz-sub').textContent = 'PDF, PPTX, DOCX · Максимум 50 МБ';
+  document.getElementById('uform-card').style.display = 'none';
+  document.getElementById('uprog').style.display = 'none';
+}
+
+async function uploadMaterial() {
+  if (!selectedFile) { toast('Выберите файл', 'err'); return; }
+  const title   = document.getElementById('u-title').value.trim();
+  const section = document.getElementById('u-section').value;
+  const desc    = document.getElementById('u-desc').value.trim();
+  if (!title) { toast('Введите название', 'err'); return; }
+
+  const btn = document.getElementById('u-submit');
+  btn.disabled = true;
+  btn.textContent = '⏳ Загрузка...';
+
+  // Show progress
+  const prog = document.getElementById('uprog');
+  const fill = document.getElementById('uprog-fill');
+  const ptxt = document.getElementById('uprog-txt');
+  prog.style.display = 'block';
+
+  try {
+    // 1. Upload to Supabase Storage
+    ptxt.textContent = 'Загрузка файла...';
+    fill.style.width = '30%';
+
+    const ext = selectedFile.name.split('.').pop().toLowerCase();
+    const safeName = Date.now() + '_' + selectedFile.name.replace(/[^a-zA-Zа-яА-Я0-9._-]/g, '_');
+    const storagePath = `${section}/${safeName}`;
+
+    const uploadRes = await fetch(`${SB_URL}/storage/v1/object/pedagog-files/${storagePath}`, {
+      method: 'POST',
+      headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON,
+                 'Content-Type': selectedFile.type || 'application/octet-stream' },
+      body: selectedFile
+    });
+
+    if (!uploadRes.ok) {
+      const e = await uploadRes.json().catch(()=>({}));
+      throw new Error(e.message || 'Ошибка загрузки файла');
+    }
+
+    fill.style.width = '70%';
+    ptxt.textContent = 'Сохранение в базу данных...';
+
+    // 2. Public URL
+    const fileUrl = `${SB_URL}/storage/v1/object/public/pedagog-files/${storagePath}`;
+
+    // 3. Save metadata to DB
+    await sb('pedagog_materials', {
+      method: 'POST',
+      body: JSON.stringify({
+        title, description: desc, section,
+        file_url: fileUrl, file_name: selectedFile.name,
+        file_type: ext, uploaded_by: adminUser.name
+      })
+    });
+
+    fill.style.width = '100%';
+    ptxt.textContent = '✓ Загружено!';
+
+    // 4. Notify Telegram
+    tgSend(`📁 <b>Новый материал загружен</b>\n━━━━━━━━━━━━━━━━\n📌 <b>${title}</b>\n📂 Раздел: ${sectionName(section)}\n👤 Загрузил: ${adminUser.name}\n📎 Файл: ${selectedFile.name}\n🔗 ${fileUrl}`);
+
+    toast('✅ Файл загружен и появится на сайте!', 'ok');
+    setTimeout(() => { resetUpload(); loadDashboard(); }, 1800);
+
+  } catch(e) {
+    toast('⚠ Ошибка: ' + e.message, 'err');
+    ptxt.textContent = '⚠ Ошибка: ' + e.message;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '📤 Загрузить на сайт';
+}
+
+function sectionName(s) {
+  return { metodichka:'Методичка', presentations:'Презентации', talks:'Беседы' }[s] || s;
+}
+
+/* ══ MATERIALS ══ */
+async function loadMaterials(filter) {
+  const el = document.getElementById('mat-list');
+  el.innerHTML = '<div class="empty-state">Загрузка...</div>';
+  try {
+    const q = filter === 'all'
+      ? 'pedagog_materials?select=*&order=created_at.desc&limit=100'
+      : `pedagog_materials?section=eq.${filter}&select=*&order=created_at.desc&limit=100`;
+    const rows = await sb(q);
+    el.innerHTML = rows?.length
+      ? rows.map(m => matRow(m, true)).join('')
+      : '<div class="empty-state">📭 Материалов нет</div>';
+  } catch(e) { el.innerHTML = `<div class="empty-state">Ошибка: ${e.message}</div>`; }
+}
+
+function matRow(m, showDelete) {
+  const icons = { pdf:'📄', pptx:'📊', ppt:'📊', docx:'📝', doc:'📝' };
+  const ic = icons[m.file_type] || '📎';
+  const d = new Date(m.created_at).toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric' });
+  return `<div class="mat-row" id="mat-${m.id}">
+    <div class="mat-ic">${ic}</div>
+    <div class="mat-info">
+      <div class="mat-title">${m.title}</div>
+      <div class="mat-meta">
+        <span class="mat-tag">${sectionName(m.section)}</span>
+        ${m.file_name ? `<span style="color:var(--text3)">${m.file_name}</span>` : ''}
+        · ${d} · ${m.uploaded_by}
+      </div>
+    </div>
+    <div class="mat-actions">
+      ${m.file_url ? `<a href="${m.file_url}" target="_blank" class="btn bg" style="font-size:11px;padding:5px 10px;text-decoration:none">⬇ Скачать</a>` : ''}
+      ${showDelete ? `<button class="btn bd" style="font-size:11px;padding:5px 10px" onclick="deleteMaterial('${m.id}','${(m.file_url||'').replace(/'/g,"\\'")}')">🗑</button>` : ''}
+    </div>
+  </div>`;
+}
+
+async function deleteMaterial(id, fileUrl) {
+  if (!confirm('Удалить этот материал?')) return;
+  try {
+    // Delete from DB
+    await sb(`pedagog_materials?id=eq.${id}`, { method: 'DELETE' });
+    // Try delete from Storage too
+    if (fileUrl) {
+      const path = fileUrl.split('/object/public/pedagog-files/')[1];
+      if (path) await fetch(`${SB_URL}/storage/v1/object/pedagog-files/${path}`, {
+        method: 'DELETE',
+        headers: { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON }
+      });
+    }
+    document.getElementById('mat-' + id)?.remove();
+    toast('🗑 Материал удалён', 'ok');
+  } catch(e) { toast('Ошибка: ' + e.message, 'err'); }
+}
+
+/* ══ USERS ══ */
+async function loadUsers() {
+  const el = document.getElementById('users-list');
+  el.innerHTML = '<div class="empty-state">Загрузка...</div>';
+  try {
+    const rows = await sb('pedagog_users?select=id,login,name,role,created_at&order=created_at.desc&limit=100');
+    document.getElementById('users-count').textContent = `Педагогов: ${rows?.length ?? 0}`;
+    el.innerHTML = rows?.length
+      ? rows.map(u => userRow(u)).join('')
+      : '<div class="empty-state">Нет пользователей</div>';
+  } catch(e) { el.innerHTML = `<div class="empty-state">Ошибка: ${e.message}</div>`; }
+}
+
+function userRow(u) {
+  const d = new Date(u.created_at).toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric' });
+  const isAdmin = u.role === 'admin';
+  return `<div class="usr-row">
+    <div class="usr-av">${(u.name||'?').charAt(0).toUpperCase()}</div>
+    <div class="usr-info">
+      <div class="usr-name">${u.name} <span class="role-badge ${isAdmin?'rb-admin':'rb-teacher'}">${isAdmin?'ADMIN':'педагог'}</span></div>
+      <div class="usr-meta">Логин: ${u.login || '—'}</div>
+    </div>
+    <div class="usr-date">${d}</div>
+  </div>`;
+}
+
+/* ══ CHAT ══ */
+async function loadChat() {
+  const el = document.getElementById('chat-list');
+  el.innerHTML = '<div class="empty-state">Загрузка...</div>';
+  try {
+    const rows = await sb('chat_messages?select=*&order=created_at.desc&limit=100');
+    document.getElementById('chat-count').textContent = `Сообщений: ${rows?.length ?? 0}`;
+    el.innerHTML = rows?.length
+      ? rows.map(m => {
+          const d = new Date(m.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+          return `<div class="mat-row" id="msg-${m.id}">
+            <div class="mat-info">
+              <div class="mat-title">${m.user_name}: <span style="font-weight:400">${m.text}</span></div>
+              <div class="mat-meta">${d}</div>
+            </div>
+            <div class="mat-actions">
+              <button class="btn bd" style="font-size:11px;padding:5px 10px" onclick="deleteMsg(${m.id})">🗑</button>
+            </div>
+          </div>`;
+        }).join('')
+      : '<div class="empty-state">Сообщений нет</div>';
+  } catch(e) { el.innerHTML = `<div class="empty-state">Ошибка: ${e.message}</div>`; }
+}
+
+async function deleteMsg(id) {
+  try {
+    await sb(`chat_messages?id=eq.${id}`, { method: 'DELETE' });
+    document.getElementById('msg-' + id)?.remove();
+  } catch(e) { toast('Ошибка: ' + e.message, 'err'); }
+}
+
+async function clearChat() {
+  try {
+    await sb('chat_messages', { method: 'DELETE', headers: { 'Accept': 'application/json' } });
+    loadChat();
+    toast('💬 Чат очищен', 'ok');
+  } catch(e) { toast('Ошибка: ' + e.message, 'err'); }
+}
+
+/* ══ TELEGRAM BOT ══ */
+async function tgApi(method, body = {}) {
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+async function tgSend(text) {
+  return tgApi('sendMessage', { chat_id: TG_ADMIN, text, parse_mode: 'HTML' });
+}
+
+function botLog(type, msg) {
+  const el = document.getElementById('bot-log');
+  const t  = new Date().toLocaleTimeString('ru-RU');
+  el.insertAdjacentHTML('afterbegin', `<div class="lr"><span class="lt">[${t}]</span> <span class="l${type}">${msg}</span></div>`);
+  while (el.children.length > 60) el.removeChild(el.lastChild);
+}
+
+async function pollOnce() {
+  const data = await tgApi('getUpdates', { offset: lastTgId + 1, timeout: 5, limit: 20 });
+  if (!data?.ok || !data.result?.length) return;
+  for (const upd of data.result) {
+    lastTgId = upd.update_id;
+    await handleTgUpdate(upd);
+  }
+  document.getElementById('bot-upd').textContent = 'Обновлено: ' + new Date().toLocaleTimeString('ru-RU');
+}
+
+async function handleTgUpdate(upd) {
+  const msg = upd.message;
+  if (!msg?.text) return;
+  const chatId = String(msg.chat.id);
+  const text   = msg.text.trim();
+  const from   = msg.from?.first_name || '?';
+  botLog('c', `@${from}: ${text}`);
+  if (chatId !== TG_ADMIN) { await tgSend('⛔ Доступ запрещён.'); return; }
+  const cmd = text.split(' ')[0].toLowerCase();
+
+  if (cmd === '/start' || cmd === '/help') {
+    await tgSend('🤖 <b>Бот педагогического портала</b>\n📍 Петропавловск, СКО\n\n' +
+      '/users — все педагоги\n/stats — статистика\n/last5 — последние 5\n/files — все материалы');
+  }
+  else if (cmd === '/users') {
+    const rows = await sb('pedagog_users?select=login,name,created_at&order=created_at.desc&limit=50');
+    if (!rows?.length) { await tgSend('Нет педагогов'); return; }
+    let t = `👥 <b>Педагоги (${rows.length}):</b>\n━━━━━━━━━━━━━\n`;
+    rows.forEach((u,i) => {
+      const d = new Date(u.created_at).toLocaleDateString('ru-RU');
+      t += `${i+1}. <b>${u.name}</b> <code>${u.login||''}</code> — ${d}\n`;
+    });
+    await tgSend(t); botLog('o', `Отправлен /users (${rows.length})`);
+  }
+  else if (cmd === '/stats') {
+    const [users, mats, msgs] = await Promise.all([sbCount('pedagog_users'), sbCount('pedagog_materials'), sbCount('chat_messages')]);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const newToday = await sb(`pedagog_users?created_at=gte.${today.toISOString()}&select=id`);
+    await tgSend(`📊 <b>Статистика</b>\n━━━━━━━━━━━━━\n👥 Педагогов: <b>${users}</b>\n🆕 Сегодня: <b>${newToday?.length??0}</b>\n📁 Материалов: <b>${mats}</b>\n💬 Сообщений: <b>${msgs}</b>`);
+    botLog('o', 'Отправлен /stats');
+  }
+  else if (cmd === '/last5') {
+    const rows = await sb('pedagog_users?select=login,name,created_at&order=created_at.desc&limit=5');
+    let t = '🆕 <b>Последние регистрации:</b>\n━━━━━━━━━━━━━\n';
+    rows?.forEach(u => {
+      const d = new Date(u.created_at).toLocaleString('ru-RU',{timeZone:'Asia/Almaty',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      t += `• <b>${u.name}</b> — ${d}\n`;
+    });
+    await tgSend(t);
+  }
+  else if (cmd === '/files') {
+    const rows = await sb('pedagog_materials?select=title,section,file_name,created_at&order=created_at.desc&limit=20');
+    if (!rows?.length) { await tgSend('📭 Материалов нет'); return; }
+    let t = `📁 <b>Материалы (${rows.length}):</b>\n━━━━━━━━━━━━━\n`;
+    rows.forEach(m => { t += `• ${m.title} [${sectionName(m.section)}]\n`; });
+    await tgSend(t);
+  }
+  else { await tgSend('❓ /help — список команд'); }
+}
+
+function startBot() {
+  if (polling) return;
+  polling = true;
+  document.getElementById('bot-dot').style.background = 'var(--green)';
+  document.getElementById('bot-status').textContent = '🟢 Активен — слушает команды';
+  document.getElementById('bot-start-btn').disabled = true;
+  document.getElementById('bot-stop-btn').disabled  = false;
+  botLog('o', '▶ Бот запущен');
+  const loop = async () => {
+    if (!polling) return;
+    try { await pollOnce(); } catch(e) { botLog('e', e.message); }
+    if (polling) pollTimer = setTimeout(loop, 3000);
+  };
+  loop();
+}
+
+function stopBot() {
+  polling = false; clearTimeout(pollTimer);
+  document.getElementById('bot-dot').style.background = 'var(--red)';
+  document.getElementById('bot-status').textContent = '⏹ Остановлен';
+  document.getElementById('bot-start-btn').disabled = false;
+  document.getElementById('bot-stop-btn').disabled  = true;
+  botLog('i', '⏹ Бот остановлен');
+}
+
+async function sendTestTg() {
+  const r = await tgSend(`🧪 <b>Тест уведомления</b>\n✅ Бот работает!\n🕐 ${new Date().toLocaleString('ru-RU',{timeZone:'Asia/Almaty'})}`);
+  botLog(r?.ok ? 'o' : 'e', r?.ok ? '✓ Тест отправлен' : '✗ Ошибка: ' + r?.description);
+  toast(r?.ok ? '✅ Тест отправлен в Telegram' : '⚠ Ошибка отправки', r?.ok ? 'ok' : 'err');
+}
+
+/* ══ TOAST ══ */
+let toastTimer = null;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
